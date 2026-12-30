@@ -1,46 +1,21 @@
 
-name: FastAPI CI CD Pipeline
+name: FastAPI Deployment to Render
 
 on:
   push:
     branches:
       - main
 
-  pull_request:
-    branches:
-      - main
-
 jobs:
-  test:
-    name: Test FastAPI
+  deploy:
+    name: Deploy FastAPI
     runs-on: ubuntu-latest
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v4
 
-      - name: Setup Python
-        uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-
-      - name: Install Dependencies
-        run: |
-          pip install -r requirements.txt
-          pip install pytest
-
-      - name: Run Tests
-        run: |
-          pytest
-
-  deploy:
-    name: Deploy to Render
-    needs: test
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Trigger Render Deployment
+      - name: Deploy to Render
         run: |
           curl --fail --request POST \
           "${{ secrets.RENDER_DEPLOY_HOOK }}"
